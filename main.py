@@ -1,37 +1,48 @@
-from Bio.Seq import Seq
+from Bio import SeqIO
 from collections import Counter
 
-# Sample DNA sequence
-dna_sequence = Seq("ATGCGTACGTAGCTAGCTAG")
+# Read DNA sequence from FASTA file
+fasta_file = "sample_sequences/sample.fasta"
 
-# Sequence length
-sequence_length = len(dna_sequence)
+record = SeqIO.read(fasta_file, "fasta")
+dna_sequence = record.seq.upper()
 
-# Nucleotide composition
+# Validate DNA sequence
+valid_bases = set("ATGC")
+
+if not dna_sequence or not set(str(dna_sequence)).issubset(valid_bases):
+    raise ValueError("Invalid or empty DNA sequence.")
+
+# 1. Sequence information
+print("\nGENE SEQUENCE ANALYSIS")
+print("-" * 40)
+print("Sequence ID:", record.id)
+print("DNA Sequence:", dna_sequence)
+print("Sequence Length:", len(dna_sequence))
+
+# 2. Nucleotide composition
 nucleotide_count = Counter(str(dna_sequence))
+print("\nNucleotide Composition:")
+for base in "ATGC":
+    print(f"{base}: {nucleotide_count.get(base, 0)}")
 
-# GC content
+# 3. GC content
 gc_content = (
     (dna_sequence.count("G") + dna_sequence.count("C"))
-    / sequence_length
+    / len(dna_sequence)
 ) * 100
 
-# Complementary sequence
-complement = dna_sequence.complement()
+print("\nGC Content: {:.2f}%".format(gc_content))
 
-# Reverse complementary sequence
-reverse_complement = dna_sequence.reverse_complement()
+# 4. Complement
+print("\nComplement:", dna_sequence.complement())
 
-# DNA to protein translation
-protein_sequence = dna_sequence.translate()
+# 5. Reverse complement
+print("Reverse Complement:", dna_sequence.reverse_complement())
 
-# Display results
-print("GENE SEQUENCE ANALYSIS")
-print("-" * 35)
-print("DNA Sequence:", dna_sequence)
-print("Sequence Length:", sequence_length)
-print("Nucleotide Composition:", nucleotide_count)
-print("GC Content: {:.2f}%".format(gc_content))
-print("Complement:", complement)
-print("Reverse Complement:", reverse_complement)
-print("Protein Sequence:", protein_sequence)
+# 6. Translation
+coding_sequence = dna_sequence[:len(dna_sequence) // 3 * 3]
+protein_sequence = coding_sequence.translate()
+
+print("\nProtein Sequence:", protein_sequence)
+print("\nAnalysis completed successfully!")
